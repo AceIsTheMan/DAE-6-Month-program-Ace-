@@ -214,6 +214,10 @@
       <span class="rc-help-desc">Logout loading screen - preview only, doesn't log you out</span>
     </div>
     <div class="rc-help-row">
+      <span class="rc-help-code">!cmd_tutorial</span>
+      <span class="rc-help-desc">Tutorial example (Home page only for now)</span>
+    </div>
+    <div class="rc-help-row">
       <span class="rc-help-code">!cmd_?</span>
       <span class="rc-help-desc">This reference panel - shows for 10 seconds, display only</span>
     </div>
@@ -585,6 +589,8 @@
       '!cmd_CDirector': function () { playDirectorLogin(); },
       // Lives in _logout_screen.html (included later, so looked up at call time).
       '!cmd_LoggingOut': function () { if (window.TFL_LogoutScreen) window.TFL_LogoutScreen.preview(); },
+      // Tutorial example - Home page only for now (_tutorial.html).
+      '!cmd_tutorial': function () { if (window.TFL_Tutorial) window.TFL_Tutorial.play(); },
       '!cmd_?': function () { showCheatCodeHelp(); },
     };
 
