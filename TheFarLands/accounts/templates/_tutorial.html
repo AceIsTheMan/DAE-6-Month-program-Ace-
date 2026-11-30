@@ -212,7 +212,8 @@
     function layout(step) {
       var r = targetRect(step);
       box.style.left = Math.max(16, (window.innerWidth - box.offsetWidth) / 2) + 'px';
-      box.style.top = Math.max(16, window.innerHeight * 0.3 - box.offsetHeight / 2) + 'px';
+      var middle = r ? 0.3 : 0.5;
+      box.style.top = Math.max(16, window.innerHeight * middle - box.offsetHeight / 2) + 'px';
       if (!r) {
         spotlight.style.display = 'none';
         path.setAttribute('points', '');
@@ -245,6 +246,10 @@
       path.style.strokeDasharray = length;
       path.style.strokeDashoffset = length;
       dot.style.opacity = 0;
+      if (!length) {
+        done();
+        return;
+      }
       path.getBoundingClientRect();  // apply the reset before animating
       path.style.transition = 'stroke-dashoffset ' + LINE_MS + 'ms linear';
       path.style.strokeDashoffset = 0;
