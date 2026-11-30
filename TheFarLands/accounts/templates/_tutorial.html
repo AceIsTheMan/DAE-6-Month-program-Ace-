@@ -154,6 +154,7 @@
     <polyline id="tut-path" points=""></polyline>
     <circle id="tut-dot" r="4" cx="0" cy="0"></circle>
   </svg>
+  <div class="tut-arrow" id="tut-arrow">&#9660;</div>
   <div class="tut-box" id="tut-box" role="dialog" aria-label="Tutorial">
     <button type="button" class="tut-dots" id="tut-dots" aria-label="Tutorial options" aria-expanded="false">&#8942;</button>
     <div class="tut-menu" id="tut-menu">
@@ -181,6 +182,13 @@
       target: null,
       text: "Welcome to The Far Lands, Agent. Let's get you briefed.",
     },
+    {
+      lebel: '// FEATURED',
+      target: '#tut-featured',
+      scrollHint: 'Scroll down, Agent.',
+      text: "This is featured content for The Far Lands. Every update to the game " +
+      "appears here, showing it's latest and newest build.",
+    },
       {
         label: '// CHAT',
         target: ['#ai-assistant-toggle', '#ai-assistant-panel'],
@@ -197,6 +205,7 @@
     var spotlight = document.getElementById('tut-spotlight');
     var path = document.getElementById('tut-path');
     var dot = document.getElementById('tut-dot');
+    var arrow = document.getElementById('tut-arrow');
     var box = document.getElementById('tut-box');
     var labelEl = document.getElementById('tut-label');
     var textEl = document.getElementById('tut-text');
