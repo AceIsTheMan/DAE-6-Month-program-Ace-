@@ -215,7 +215,7 @@
     </div>
     <div class="rc-help-row">
       <span class="rc-help-code">!cmd_tutorial</span>
-      <span class="rc-help-desc">Tutorial example (Home page only for now)</span>
+      <span class="rc-help-desc">Tutorial example - takes you to Home and plays it there</span>
     </div>
     <div class="rc-help-row">
       <span class="rc-help-code">!cmd_?</span>
@@ -589,8 +589,9 @@
       '!cmd_CDirector': function () { playDirectorLogin(); },
       // Lives in _logout_screen.html (included later, so looked up at call time).
       '!cmd_LoggingOut': function () { if (window.TFL_LogoutScreen) window.TFL_LogoutScreen.preview(); },
-      // Tutorial example - Home page only for now (_tutorial.html).
-      '!cmd_tutorial': function () { if (window.TFL_Tutorial) window.TFL_Tutorial.play(); },
+      // The tutorial always starts on Home: go there with ?tutorial=1 and
+      // _tutorial.html plays it once the page loads.
+      '!cmd_tutorial': function () { window.location.href = '{% url "home" %}?tutorial=1'; },
       '!cmd_?': function () { showCheatCodeHelp(); },
     };
 

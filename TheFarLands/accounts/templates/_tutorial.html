@@ -2,7 +2,8 @@
   Agent tutorial - EXAMPLE (one step: the "// CHAT" assistant button), so
   Ace can review the look before the real steps get coded in this style.
   Director-only for now, played by the "!cmd_tutorial" cheat code in
-  _role_cutscenes.html.
+  _role_cutscenes.html - from any page, it sends you to Home (?tutorial=1)
+  and starts there.
 
   How a step plays:
     1. a pulsing red frame goes around the target (no page darkening)
@@ -331,6 +332,18 @@
     });
 
     window.TFL_Tutorial = { play: play };
+
+    // Every trigger sends the user to Home with ?tutorial=1 (see the
+    // "!cmd_tutorial" cheat code) - start once the page has fully loaded
+    // so the targets are in their final spots. The flag is removed from
+    // the address bar so a refresh doesn't replay it.
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('tutorial') === '1') {
+      params.delete('tutorial');
+      var query = params.toString();
+      history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+      window.addEventListener('load', play);
+    }
   })();
 </script>
 {% endif %}
