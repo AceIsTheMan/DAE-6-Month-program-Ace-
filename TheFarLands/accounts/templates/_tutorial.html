@@ -5,7 +5,7 @@
   _role_cutscenes.html.
 
   How a step plays:
-    1. page darkens, the target stays lit inside a red frame
+    1. a pulsing red frame goes around the target (no page darkening)
     2. a right-angled scan line (down / across / down - never diagonal)
        draws itself from the box to the target, ending in a glowing dot
     3. the box types the explanation
@@ -19,25 +19,24 @@
   .tut-root {
     position: fixed;
     inset: 0;
-    /* Above the assistant widget (9000) and nav (3000), so the darkening
-       covers them - the target still shows through the spotlight hole. */
+    /* Above the assistant widget (9000) and nav (3000), so the frame,
+       line and box draw on top of them. Transparent - catches the
+       click-anywhere clicks without darkening the page. */
     z-index: 9500;
     display: none;
     font-family: 'Share Tech Mono', monospace;
   }
   .tut-root.tut-active { display: block; }
-  /* The lit "hole" around the target: its giant box-shadow is what
-     darkens the rest of the page. */
+  /* Red frame around the target. */
   .tut-spotlight {
     position: fixed;
     border: 2px solid #ff1a1a;
-    box-shadow: 0 0 0 9999px rgba(0,0,0,0.82), 0 0 14px #cc0000;
     pointer-events: none;
     animation: tut-pulse 1.6s ease-in-out infinite;
   }
   @keyframes tut-pulse {
-    0%, 100% { box-shadow: 0 0 0 9999px rgba(0,0,0,0.82), 0 0 8px #660000; }
-    50% { box-shadow: 0 0 0 9999px rgba(0,0,0,0.82), 0 0 20px #ff1a1a; }
+    0%, 100% { box-shadow: 0 0 8px #660000; }
+    50% { box-shadow: 0 0 20px #ff1a1a; }
   }
   .tut-line {
     position: fixed;
@@ -108,7 +107,7 @@
     box-shadow: 0 0 10px rgba(204,0,0,0.4);
     padding: 0.5rem;
     display: none;
-    min-width: 11rem;
+    min-width: 13rem;
     text-shadow: none;
   }
   .tut-menu.tut-open { display: block; }
@@ -128,7 +127,7 @@
   .tut-menu button:hover { border-color: #660000; background: rgba(204,0,0,0.15); }
   .tut-confirm-text { color: #ff6666; font-size: 0.85rem; padding: 0.2rem 0.5rem 0.4rem; }
   .tut-confirm-row { display: flex; gap: 0.4rem; }
-  .tut-confirm-row button { text-align: center; }
+  .tut-confirm-row button { flex: 1; text-align: center; white-space: nowrap; padding: 0.35rem 0.2rem; }
 </style>
 
 <div class="tut-root" id="tut-root">
@@ -162,7 +161,7 @@
     var STEPS = [
       {
         label: '// CHAT',
-        target: '#ai-assistant-toggle',
+        target: ['#ai-assistant-toggle', '#ai-assistant-panel'],
         text: "Need help? David and F.R.E.D. are the site's assistants. " +
               "Ask them how things work, or about other users' public profiles. " +
               "David's the friendly one. F.R.E.D. is the guard.",
@@ -190,10 +189,17 @@
     var typed = false;
     var finishTyping = null;
 
+    // step.target can be a list of selectors - the first one that's
+    // actually on screen wins (e.g. the // CHAT button is hidden while
+    // the chat panel is open, so fall back to the whole widget).
     function targetRect(step) {
-      var el = document.querySelector(step.target);
-      var r = el && el.getBoundingClientRect();
-      return r && r.width ? r : null;
+      var selectors = [].concat(step.target);
+      for (var i = 0; i < selectors.length; i++) {
+        var el = document.querySelector(selectors[i]);
+        var r = el && el.getBoundingClientRect();
+        if (r && r.width && r.height) return r;
+      }
+      return null;
     }
 
     // Box sits centered, a bit above the middle of the screen; the line
@@ -207,11 +213,13 @@
         path.setAttribute('points', '');
         return 0;
       }
+      var left = r.left - PAD, top = r.top - PAD;
+      var right = r.right + PAD, bottom = r.bottom + PAD;
       spotlight.style.display = '';
-      spotlight.style.left = (r.left - PAD) + 'px';
-      spotlight.style.top = (r.top - PAD) + 'px';
-      spotlight.style.width = (r.width + PAD * 2) + 'px';
-      spotlight.style.height = (r.height + PAD * 2) + 'px';
+      spotlight.style.left = left + 'px';
+      spotlight.style.top = top + 'px';
+      spotlight.style.width = (right - left) + 'px';
+      spotlight.style.height = (bottom - top) + 'px';
 
       var b = box.getBoundingClientRect();
       var below = r.top > b.bottom;
