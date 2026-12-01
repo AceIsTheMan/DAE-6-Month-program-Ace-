@@ -183,11 +183,23 @@
       text: "Welcome to The Far Lands, Agent. Let's get you briefed.",
     },
     {
+      label: '// BANNERS',
+      target: '#tut-banner',
+      text: "These are the banners. They change with the seasons, " +
+      "or whenever the Director's mood shifts. Keep an eye on them.",
+    },
+    {
       label: '// FEATURED',
       target: '#tut-featured',
       scrollHint: 'Scroll down, Agent.',
       text: "This is featured content for The Far Lands. Every update to the game " +
       "appears here, showing it's latest and newest build.",
+    },
+    {
+      label: '// NAVIGATION',
+      target: '#tut-nav',
+      text: "This is your navigation bar. HOME, FORUM, UPDATES, SOCIALS & SUPPORT " +
+      "and STORE: every part of The Far Lands is one click away from up here.",
     },
       {
         label: '// CHAT',
@@ -250,8 +262,11 @@
         path.setAttribute('points', '');
         return 0;
       }
-      var left = r.left - PAD, top = r.top - PAD;
-      var right = r.right + PAD, bottom = r.bottom + PAD;
+      // Frame kept inside the screen, so a big target (the 900px banner)
+      // or one touching the edge (the nav bar) still shows all 4 sides.
+      var left = Math.max(2, r.left - PAD), top = Math.max(2, r.top - PAD);
+      var right = Math.min(window.innerWidth - 2, r.right + PAD);
+      var bottom = Math.min(window.innerHeight - 2, r.bottom + PAD);
       spotlight.style.display = '';
       spotlight.style.left = left + 'px';
       spotlight.style.top = top + 'px';
@@ -259,6 +274,12 @@
       spotlight.style.height = (bottom - top) + 'px';
 
       var b = box.getBoundingClientRect();
+      // Box sitting on top of the target (the banner): it's already
+      // "inside" what it explains, so no line.
+      if (b.top >= r.top && b.bottom <= r.bottom) {
+        path.setAttribute('points', '');
+        return 0;
+      }
       var below = r.top > b.bottom;
       var x1 = b.left + b.width / 2;
       var y1 = below ? b.bottom : b.top;
