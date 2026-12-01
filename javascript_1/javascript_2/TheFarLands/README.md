@@ -344,6 +344,17 @@ been built.
 
 ## Recent updates (most recent first)
 
+- Updates tab is live: the Director writes updates from the Forum composer
+  with the new "Post to Updates tab" box (plus an optional Section, e.g.
+  SYSTEMS ONLINE). Those posts show only on Home's Updates tab, grouped by
+  Section, newest first - never in the Forum feed. The Updates tab has
+  [ + NEW UPDATE ] (opens the composer pre-ticked) and [ EDIT ] /
+  [ DELETE ] for the Director (`forum.models.Post.is_update` /
+  `update_section`, `accounts.views.home_view`, `home.html` #page-updates).
+- Agent tutorial (Director-only for now, `!cmd_tutorial`): Home, Forum and
+  the rest of the site, in red retro scan-line style
+  (`accounts/templates/_tutorial.html`).
+
 - Logout loading screen: LOGOUT now plays a red retro terminal sequence
   (loading bar, "We are always watching." glitch, "{See you soon
   <rank>}", "<Connection terminated>") before logging you out.

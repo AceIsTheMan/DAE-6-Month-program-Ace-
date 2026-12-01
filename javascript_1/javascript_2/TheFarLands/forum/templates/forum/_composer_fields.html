@@ -53,4 +53,21 @@
   {% for error in form.is_vip_exclusive.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
 </div>
 
+<div class="composer-section">
+  <div class="composer-section-title">// UPDATES</div>
+  <label class="composer-checkbox-label">
+    {{ form.is_update }} {{ form.fields.is_update.label }}
+  </label>
+  <span class="field-help">Posts this to Home's Updates tab (newest first) INSTEAD of the Forum - it won't show in the Forum feed.</span>
+  {% for error in form.is_update.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+
+  <label for="{{ form.update_section.id_for_label }}">{{ form.fields.update_section.label }} <span class="field-help" style="display:inline; text-transform:none;">(optional - updates with the same section are grouped under one heading)</span></label>
+  {{ form.update_section }}
+  {% for error in form.update_section.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+
+  <label for="{{ form.update_header.id_for_label }}">{{ form.fields.update_header.label }} <span class="field-help" style="display:inline; text-transform:none;">(optional - the title at the top of this update's card)</span></label>
+  {{ form.update_header }}
+  {% for error in form.update_header.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+</div>
+
 {% for error in form.non_field_errors %}<div class="field-error">{{ error }}</div>{% endfor %}

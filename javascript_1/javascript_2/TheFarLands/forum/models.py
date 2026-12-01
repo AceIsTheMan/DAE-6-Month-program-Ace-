@@ -60,6 +60,14 @@ class Post(models.Model):
     # even by hand-editing the URL).
     is_vip_exclusive = models.BooleanField(default=False)
 
+    # Shown on Home's Updates tab instead of the Forum feed (see
+    # accounts.views.home_view / forum.views.forum_index_view), grouped
+    # under update_section's heading when one is given. Written from the
+    # Forum composer like any other post.
+    is_update = models.BooleanField(default=False)
+    update_section = models.CharField(max_length=40, blank=True)
+    update_header = models.CharField(max_length=80, blank=True)
+
     # Soft delete - see forum.views.forum_delete_post_view. Every normal
     # feed query excludes is_deleted=True; the Director-only Chat Logs
     # panel is the only place a "deleted" post is still visible, and the
