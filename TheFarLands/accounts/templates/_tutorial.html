@@ -232,6 +232,11 @@
       }
       return null;
     }
+    // True when the whole target fits on the svreen right now.
+    function onScreen(step) {
+      var r = targetRect(step);
+      return r && r.top >= 0 && r.bottom <= window.innerHeight;
+    }
 
     // Box sits centered, a bit above the middle of the screen; the line
     // then goes down from the box, across, and down/up into the target.
