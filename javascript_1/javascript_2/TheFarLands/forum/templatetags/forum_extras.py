@@ -1,3 +1,4 @@
+import html
 import re
 
 from django import template
@@ -86,16 +87,29 @@ def highlight(html_text, query):
 # Matches exactly what forum.sanitize.sanitize_post_html emits for a
 # ||redacted|| marker - safe to match non-greedily since the inner text
 # was HTML-escaped going in, so it can never contain a literal </span>.
-_REDACTED_SPAN_RE = re.compile(r'(<span class="redacted-text">).*?(</span>)')
+_REDACTED_SPAN_RE = re.compile(r'(<span class="redacted-text">)(.*?)(</span>)')
 
 
 @register.filter
-def redact_for_viewer(html_text, is_director):
+def redact_for_viewer(html_text, viewer):
     """Blank out the real text of every ||redacted|| span (see
-    forum.sanitize) for everyone except the Director - swapped for the
-    literal word CLASSIFIED, so there's nothing to read even by viewing
-    page source or copying the text. The Director's own page load is
-    left untouched: same markup, same hover-to-reveal behavior as always."""
-    if not html_text or is_director:
+    forum.sanitize) for everyone except the Director - an empty bar the
+    same length, so there's nothing to read even by hovering, copying or
+    viewing page source. The Director's own page load is left untouched:
+    same markup, same hover-to-reveal behavior as always.
+
+    `viewer` is either a bool (is the viewer the Director?) or the user
+    itself - passing `user` is safe for logged-out visitors too."""
+    if not isinstance(viewer, bool):
+        viewer = getattr(viewer, 'is_director', False)
+    if not html_text or viewer:
         return html_text
-    return _REDACTED_SPAN_RE.sub(r'\1CLASSIFIED\2', html_text)
+    return _REDACTED_SPAN_RE.sub(_blank_redaction, html_text)
+
+
+def _blank_redaction(match):
+    # Same length as the hidden text, but nothing in it: en spaces keep
+    # the bar's width (and still wrap), with no word to hover, copy or
+    # find in the page source.
+    visible = html.unescape(re.sub(r'<[^>]+>', '', match.group(2)))
+    return match.group(1) + '\u2002' * max(1, len(visible)) + match.group(3)

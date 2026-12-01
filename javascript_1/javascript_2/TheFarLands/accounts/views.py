@@ -312,6 +312,9 @@ def home_view(request):
         'guest_trial_remaining': guest_trial_remaining,
         'top_donators': top_donators,
         'update_sections': update_sections,
+        # Plain bool - a filter argument can't safely ask a logged-out
+        # AnonymousUser for .is_director (crashes the Updates tab).
+        'viewer_is_director': request.user.is_authenticated and request.user.is_director,
         'top_banner_url': top_banner_url,
         'bottom_banner_url': bottom_banner_url,
     })

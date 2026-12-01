@@ -833,7 +833,15 @@
       margin-bottom: 0.5rem;
     }
     .update-body { line-height: 1.7; color: var(--silver); overflow-wrap: anywhere; }
-    .update-body .redacted-text { background: var(--silver); color: transparent; padding: 0 3px; }
+    /* Same red bar as the Forum's redacted text - the Director can hover
+       to read it; everyone else's bar is blank (forum_extras.redact_for_viewer). */
+    .update-body .redacted-text {
+      background: var(--red-bright);
+      color: var(--red-bright);
+      padding: 0 4px;
+      transition: color 0.15s;
+    }
+    .update-body .redacted-text:hover { color: var(--white); }
     .update-body .highlight-text { background: rgba(255,26,26,0.35); color: var(--white); padding: 0 3px; }
     .update-media { margin-top: 1rem; }
     .update-media img, .update-media video {
@@ -1882,7 +1890,7 @@
             {% endif %}
           </div>
           {% if post.update_header %}<div class="update-header">&#9656; {{ post.update_header }}</div>{% endif %}
-          {% if post.body %}<div class="update-body">{{ post.body|redact_for_viewer:user.is_director|linkify_mentions|safe }}</div>{% endif %}
+          {% if post.body %}<div class="update-body">{{ post.body|redact_for_viewer:viewer_is_director|linkify_mentions|safe }}</div>{% endif %}
           {% if post.media %}
           <div class="update-media">
             {% if post.media_is_video %}
@@ -2546,7 +2554,7 @@
 <!-- ?v= is a manual cache-buster: bump it whenever TFL.js changes, so
      browsers that already cached an older copy fetch the new one instead
      of silently keeping stale JS. -->
-<script src="{% static 'accounts/TFL.js' %}?v=5"></script>
+<script src="{% static 'accounts/TFL.js' %}?v=6"></script>
 <script>
   // The UPDATES / SOCIALS & SUPPORT / STORE nav links on every OTHER page
   // (see base.html) can't call showPage() directly - there's no

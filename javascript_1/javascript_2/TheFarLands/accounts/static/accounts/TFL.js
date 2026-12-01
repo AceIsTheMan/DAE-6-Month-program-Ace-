@@ -129,3 +129,22 @@ function closeLightboxOutside(e) {
 }
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// ═══════════════════════════════════════════════════
+// FEATURED CARD HOVER (onmouseover / onmouseout)
+// Hovering a Featured card on Home turns its title red with a glow;
+// moving the mouse off puts it back. The card's border glow is plain CSS
+// (.gif-card:hover) - this adds the title effect in JavaScript.
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.gif-card').forEach(function (card) {
+  var title = card.querySelector('.gif-title');
+  if (!title) return;
+  card.onmouseover = function () {
+    title.style.color = '#ff1a1a';
+    title.style.textShadow = '0 0 8px #cc0000';
+  };
+  card.onmouseout = function () {
+    title.style.color = '';
+    title.style.textShadow = '';
+  };
+});
