@@ -425,11 +425,11 @@
   <ul class="nav-links">
     <li><a href="{% url 'home' %}">HOME</a></li>
     <li><a href="{% url 'forum' %}"{% if request.resolver_match.url_name == 'forum' %} class="active"{% endif %}>FORUM</a></li>
-    <li><a href="{% url 'home' %}?page=updates">UPDATES</a></li>
+    <li><a href="{% url 'home' %}?page=updates" id="tut-nav-updates">UPDATES</a></li>
     <li><a href="{% url 'home' %}?page=socials">SOCIALS &amp; SUPPORT</a></li>
-    <li><a href="{% url 'home' %}?page=store">STORE</a></li>
+    <li><a href="{% url 'home' %}?page=store" id="tut-nav-store">STORE</a></li>
     {% if user.is_authenticated %}
-    <li class="nav-auth-link"><a href="{% url 'profile' %}"{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'user_profile' %} class="active"{% endif %}>PROFILE</a></li>
+    <li class="nav-auth-link"><a href="{% url 'profile' %}" id="tut-nav-profile"{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'user_profile' %} class="active"{% endif %}>PROFILE</a></li>
     {% include "_nav_mail_icons.html" %}
     <li class="nav-auth-link">
       <form action="{% url 'logout' %}" method="post" style="display:inline;" class="tfl-logout-form">

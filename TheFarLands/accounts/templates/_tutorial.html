@@ -1,6 +1,6 @@
 {% comment %}
-  Agent tutorial (in progress) - Home steps, then the Forum steps; the
-  rest of the site comes next. Included at the end of home.html and
+  Agent tutorial - Home steps, then the Forum, then the rest of the site
+  pointed at from the Forum page's nav bar. Included at the end of home.html and
   base.html, since it moves between pages (current step kept in
   sessionStorage). Director-only for now, played by the "!cmd_tutorial"
   cheat code in _role_cutscenes.html - from any page, it sends you to
@@ -253,13 +253,58 @@
       text: "Open the comment section to join the conversation. " +
       "Type @ and a codename to mention another user.",
     },
-      {
-        label: '// CHAT',
-        target: ['#ai-assistant-toggle', '#ai-assistant-panel'],
-        text: "Need help? David and F.R.E.D. are the site's assistants. " +
-              "Ask them how things work, or about other users' public profiles. " +
-              "David's the friendly one. F.R.E.D. is the guard.",
-      },
+    // The rest of the site, pointed at from the Forum page's nav bar.
+    {
+      label: '// UPDATES',
+      page: 'forum',
+      target: '#tut-nav-updates',
+      text: "Check in here for major updates: changes to the website, progress on " +
+      "the game, and news from the Admin and Development teams.",
+    },
+    {
+      label: '// STORE',
+      page: 'forum',
+      target: '#tut-nav-store',
+      text: "This is the Store. Cipher Tokens are the site's currency: spend them on " +
+      "VIP Membership to unlock Exclusive posts, background themes and more.",
+    },
+    {
+      label: '// PROFILE',
+      page: 'forum',
+      target: '#tut-nav-profile',
+      text: "This is your file, Agent. Set your profile picture, alias and bio, and " +
+      "see your rank. Other users can view your profile and message you from it.",
+    },
+    {
+      label: '// MAIL',
+      page: 'forum',
+      target: '#mail-nav-trigger',
+      text: "Your inbox. Messages, site updates, friends and fan letters all arrive " +
+      "here. Use Social to chat with other users, Saved to keep important messages, " +
+      "and Cipher Tokens to check your token history.",
+    },
+    {
+      label: '// SETTINGS',
+      page: 'forum',
+      target: '#tut-nav-settings',
+      text: "Your controls. Edit your profile, manage Blocked users, choose " +
+      "Notifications, replay Cutscenes and manage your VIP membership.",
+    },
+    {
+      label: '// CHAT',
+      page: 'forum',
+      target: ['#ai-assistant-toggle', '#ai-assistant-panel'],
+      text: "Need help? David and F.R.E.D. are the site's assistants. " +
+      "Ask them how things work, or about other users' public profiles. " +
+      "David's the friendly one. F.R.E.D. is the guard.",
+    },
+    {
+      label: '// BRIEFING COMPLETE',
+      page: 'forum',
+      target: null,
+      hint: '[ CLICK ANYWHERE TO FINISH ]',
+      text: "Briefing complete. You know your way around now. Good luck, Agent.",
+    },
     ];
     var TYPE_MS = 28;
     var LINE_MS = 900;
