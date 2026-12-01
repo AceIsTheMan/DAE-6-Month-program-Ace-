@@ -1,4 +1,4 @@
-{% load static %}
+{% load static forum_extras %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -771,6 +771,94 @@
       color: var(--red-bright);
       text-shadow: 0 0 4px var(--red);
     }
+
+    /* Update log - Forum posts ticked "Post to Updates tab" (see
+       accounts.views.home_view), grouped by their Section. */
+    .update-feed {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+    .update-feed-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .update-section-title {
+      font-family: 'VT323', monospace;
+      font-size: 1.8rem;
+      color: var(--red-bright);
+      letter-spacing: 4px;
+      text-shadow: 0 0 8px var(--red);
+      margin: 2.5rem 0 1rem;
+    }
+    .update-card {
+      border: 1px solid var(--red-dim);
+      background: rgba(var(--overlay-rgb), 0.6);
+      box-shadow: 0 0 12px rgba(204, 0, 0, 0.15);
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.2rem;
+    }
+    .update-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: var(--dim-white);
+      letter-spacing: 2px;
+      margin-bottom: 0.8rem;
+    }
+    .update-actions { display: flex; gap: 0.6rem; align-items: center; }
+    .update-actions a, .update-actions button {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      color: var(--red-dim);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .update-actions a:hover, .update-actions button:hover { color: var(--red-bright); }
+    .update-header {
+      font-family: 'VT323', monospace;
+      font-size: 1.6rem;
+      color: var(--red-bright);
+      letter-spacing: 2px;
+      text-shadow: 0 0 6px var(--red);
+      margin-bottom: 0.5rem;
+    }
+    .update-body { line-height: 1.7; color: var(--silver); overflow-wrap: anywhere; }
+    .update-body .redacted-text { background: var(--silver); color: transparent; padding: 0 3px; }
+    .update-body .highlight-text { background: rgba(255,26,26,0.35); color: var(--white); padding: 0 3px; }
+    .update-media { margin-top: 1rem; }
+    .update-media img, .update-media video {
+      display: block;
+      max-width: 100%;
+      max-height: 480px;
+      border: 1px solid var(--red-dim);
+      background: var(--deep-black);
+    }
+    .update-link {
+      display: inline-block;
+      margin-top: 0.8rem;
+      color: var(--red-bright);
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+    .update-new-btn {
+      color: var(--red-bright);
+      border: 1px solid var(--red-dim);
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-decoration: none;
+    }
+    .update-new-btn:hover { border-color: var(--red-bright); background: rgba(204,0,0,0.1); }
 
     /* ─── SOCIALS PAGE ─── */
     .socials-wrap {
@@ -1770,6 +1858,48 @@
 ════════════════════════════════════════════════════ -->
 <div id="page-updates" class="page">
   <div style="margin-top:56px;">
+    {% if update_sections %}
+    <div class="update-feed">
+      <div class="update-feed-top">
+        <div class="section-label">// UPDATES</div>
+        {% if user.is_director %}<a href="{% url 'forum' %}?update=1#post-form" class="update-new-btn">[ + NEW UPDATE ]</a>{% endif %}
+      </div>
+      <div class="section-divider"></div>
+      {% for section in update_sections %}
+        {% if section.title %}<div class="update-section-title">// {{ section.title }}</div>{% endif %}
+        {% for post in section.posts %}
+        <div class="update-card" id="update-{{ post.id }}">
+          <div class="update-meta">
+            <span>{{ post.created_at|date:"m/d/Y" }}</span>
+            {% if user.is_director %}
+            <span class="update-actions">
+              <a href="{% url 'forum_edit_post' post.id %}">[ EDIT ]</a>
+              <form method="post" action="{% url 'forum_delete_post' post.id %}" onsubmit="return confirm('Delete this update?');">
+                {% csrf_token %}
+                <button type="submit">[ DELETE ]</button>
+              </form>
+            </span>
+            {% endif %}
+          </div>
+          {% if post.update_header %}<div class="update-header">&#9656; {{ post.update_header }}</div>{% endif %}
+          {% if post.body %}<div class="update-body">{{ post.body|redact_for_viewer:user.is_director|linkify_mentions|safe }}</div>{% endif %}
+          {% if post.media %}
+          <div class="update-media">
+            {% if post.media_is_video %}
+              <video src="{{ post.media.url }}" autoplay loop muted playsinline controls></video>
+            {% else %}
+              <img src="{{ post.media.url }}" alt="">
+            {% endif %}
+          </div>
+          {% endif %}
+          {% if post.link_url %}
+            <a class="update-link" href="{{ post.link_url }}" target="_blank" rel="noopener noreferrer nofollow">[ {{ post.link_label|default:post.link_url }} ]</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+    {% else %}
     <div class="updates-wrap">
       <div class="updates-icon">⚠</div>
       <div class="updates-title">// UPDATES //</div>
@@ -1779,7 +1909,9 @@
       <div style="font-size:0.65rem; color:#330000; letter-spacing:3px; text-transform:uppercase; margin-top:1rem;">
         [ NO FURTHER INFORMATION AT THIS TIME ]
       </div>
+      {% if user.is_director %}<a href="{% url 'forum' %}?update=1#post-form" class="update-new-btn">[ + NEW UPDATE ]</a>{% endif %}
     </div>
+    {% endif %}
   </div>
 </div>
 

@@ -277,6 +277,19 @@ def home_view(request):
         .order_by('-total_donated_cents')[:10]
     ]
 
+    # Updates tab: Forum posts the Director ticked "Post to Updates tab"
+    # on, newest first, grouped by update_section. Sections are ordered by
+    # their newest post, so a fresh update pulls its section to the top.
+    # VIP Exclusive posts stay in the Forum's Exclusive feed only.
+    update_sections = []
+    by_section = {}
+    for post in (Post.objects.filter(is_update=True, is_deleted=False, is_vip_exclusive=False)
+                 .select_related('author').order_by('-created_at')):
+        if post.update_section not in by_section:
+            by_section[post.update_section] = []
+            update_sections.append({'title': post.update_section, 'posts': by_section[post.update_section]})
+        by_section[post.update_section].append(post)
+
     # Site-wide Home page banners (Settings > Banners, Director-only -
     # see settings_view). Whichever BannerLoadout is_active=True wins; a
     # blank top/bottom banner on it (including "Regular", which ships
@@ -298,6 +311,7 @@ def home_view(request):
         'director_profile_picture_url': director_profile_picture_url,
         'guest_trial_remaining': guest_trial_remaining,
         'top_donators': top_donators,
+        'update_sections': update_sections,
         'top_banner_url': top_banner_url,
         'bottom_banner_url': bottom_banner_url,
     })

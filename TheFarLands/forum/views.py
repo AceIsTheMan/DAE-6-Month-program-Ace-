@@ -22,6 +22,10 @@ COMMENTS_PAGE_SIZE = 5
 # @mention token - same shape forum.sanitize.linkify_mentions matches for
 # rendering, kept separate here since this one needs its own capture
 # group semantics (see _notify_mentioned_users).
+# Where a "Post to Updates tab" post goes after posting/editing/deleting -
+# it never appears in the Forum feed (see forum_index_view).
+UPDATES_TAB_URL = '/?page=updates'
+
 _MENTION_TOKEN_RE = re.compile(r'@(\w+)')
 
 # The reserved "everyone" broadcast token (see _broadcast_all_mention) -
@@ -142,9 +146,13 @@ def forum_index_view(request):
             post.author = request.user
             post.save()
             _broadcast_all_mention(post)
+            if post.is_update:
+                return redirect(UPDATES_TAB_URL)
             return redirect('forum')
     elif can_post:
-        form = PostForm()
+        # ?update=1 - the Updates tab's [ + NEW UPDATE ] button - comes in
+        # with "Post to Updates tab" already ticked.
+        form = PostForm(initial={'is_update': request.GET.get('update') == '1'})
 
     search_query = request.GET.get('q', '').strip()
     date_from = request.GET.get('date_from', '').strip()
@@ -157,7 +165,10 @@ def forum_index_view(request):
     if content_view not in ('all', 'exclusive') or (content_view == 'exclusive' and not is_vip):
         content_view = 'all'
 
-    posts = Post.objects.filter(is_deleted=False, is_vip_exclusive=(content_view == 'exclusive')).select_related('author')
+    # Update posts live on Home's Updates tab only, never in the Forum feed.
+    posts = Post.objects.filter(
+        is_deleted=False, is_update=False, is_vip_exclusive=(content_view == 'exclusive'),
+    ).select_related('author')
     if search_query:
         posts = posts.filter(body__icontains=search_query)
     parsed_from = parse_date(date_from) if date_from else None
@@ -213,6 +224,8 @@ def forum_edit_post_view(request, post_id):
             edited = form.save(commit=False)
             edited.edited_at = timezone.now()
             edited.save()
+            if edited.is_update:
+                return redirect(UPDATES_TAB_URL)
             return redirect(reverse('forum') + f'#post-{post.id}')
     else:
         form = PostForm(instance=post)
@@ -271,6 +284,8 @@ def forum_delete_post_view(request, post_id):
     post.deleted_at = timezone.now()
     post.deleted_by = request.user
     post.save(update_fields=['is_deleted', 'deleted_at', 'deleted_by'])
+    if post.is_update:
+        return redirect(UPDATES_TAB_URL)
     return redirect('forum')
 
 

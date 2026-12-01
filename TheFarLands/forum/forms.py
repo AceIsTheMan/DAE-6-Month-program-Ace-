@@ -9,12 +9,15 @@ MAX_MEDIA_BYTES = 25 * 1024 * 1024  # 25MB - images and short video clips only
 class PostForm(forms.ModelForm):
     class Meta:
         model = Post
-        fields = ['body', 'media', 'link_url', 'link_label', 'is_vip_exclusive']
+        fields = ['body', 'media', 'link_url', 'link_label', 'is_vip_exclusive', 'is_update', 'update_section', 'update_header']
         labels = {
             # Field is named `media` (image or video) but stays "Image" in
             # the UI - see forum.models.Post.media.
             'media': 'Image',
             'is_vip_exclusive': 'Mark as VIP Exclusive',
+            'is_update': 'Post to Updates tab',
+            'update_section': 'Section',
+            'update_header': 'Header',
         }
         widgets = {
             # Plain textarea - the poster types the formatting markers
@@ -28,10 +31,18 @@ class PostForm(forms.ModelForm):
             'link_url': forms.URLInput(attrs={'placeholder': 'https://... (can point to footage)'}),
             'link_label': forms.TextInput(attrs={'placeholder': 'Optional link text'}),
             'is_vip_exclusive': forms.CheckboxInput(),
+            'is_update': forms.CheckboxInput(),
+            'update_section': forms.TextInput(attrs={'placeholder': 'e.g. SYSTEMS ONLINE or DECEMBER 2026 UPDATE'}),
+            'update_header': forms.TextInput(attrs={'placeholder': 'e.g. Mail, Fan Letters, Loading screens'}),
         }
         help_texts = {
             'media': 'Upload an image or a short video from your computer.',
         }
+
+    def clean_update_section(self):
+        # Upper-cased so "systems online" and "SYSTEMS ONLINE" land under
+        # the same Updates tab heading.
+        return self.cleaned_data['update_section'].strip().upper()
 
     def clean_body(self):
         return sanitize_post_html(self.cleaned_data.get('body', ''))
