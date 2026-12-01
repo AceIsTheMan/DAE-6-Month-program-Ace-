@@ -387,13 +387,16 @@ function waitForScroll(step) {
     document.getElementById('tut-skip-yes').addEventListener('click', end);
     document.getElementById('tut-skip-no').addEventListener('click', closeMenu);
 
-    window.addEventListener('resize', function () {
+    function relayout(){
       if (!root.classList.contains('tut-active')) return;
+      if (arrow.classList.contains('tut-show')) return;
       var length = layout(STEPS[stepIndex]);
       path.style.transition = 'none';
       path.style.strokeDasharray = length;
       path.style.strokeDashoffset = 0;
-    });
+    }
+    window.addEventListener('resize', relayout);
+    window.addEventListener('scroll', relayout);
 
     window.TFL_Tutorial = { play: play };
 
