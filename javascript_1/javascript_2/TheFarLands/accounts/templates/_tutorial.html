@@ -1,0 +1,603 @@
+{% comment %}
+  Agent tutorial - Home steps, then the Forum, then the rest of the site
+  pointed at from the Forum page's nav bar. Included at the end of home.html and
+  base.html, since it moves between pages (current step kept in
+  sessionStorage). Director-only for now, played by the "!cmd_tutorial"
+  cheat code in _role_cutscenes.html - from any page, it sends you to
+  Home (?tutorial=1) and starts there.
+
+  How a step plays:
+    1. a pulsing red frame goes around the target (no page darkening)
+    2. a right-angled scan line (down / across / down - never diagonal)
+       draws itself from the box to the target, ending in a glowing dot
+    3. the box types the explanation
+    4. click anywhere -> next step (a click mid-typing finishes the text
+       instead). [⋮] in the box corner -> SKIP TUTORIAL -> "Are you sure?"
+
+  Adding a step = another { target, text } entry in STEPS.
+{% endcomment %}
+{% if user.is_director %}
+<style>
+  .tut-root {
+    position: fixed;
+    inset: 0;
+    /* Above the assistant widget (9000) and nav (3000), so the frame,
+       line and box draw on top of them. Transparent - catches the
+       click-anywhere clicks without darkening the page. */
+    z-index: 9500;
+    display: none;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .tut-root.tut-active { display: block; }
+  /* Red frame around the target. */
+  .tut-spotlight {
+    position: fixed;
+    border: 2px solid #ff1a1a;
+    pointer-events: none;
+    animation: tut-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes tut-pulse {
+    0%, 100% { box-shadow: 0 0 8px #660000; }
+    50% { box-shadow: 0 0 20px #ff1a1a; }
+  }
+  .tut-line {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .tut-line polyline {
+    fill: none;
+    stroke: #ff1a1a;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 4px #cc0000);
+  }
+  .tut-line circle {
+    fill: #ff1a1a;
+    filter: drop-shadow(0 0 6px #ff1a1a);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .tut-box {
+    position: fixed;
+    width: min(420px, calc(100vw - 32px));
+    background: #000;
+    border: 1px solid #ff1a1a;
+    box-shadow: 0 0 16px rgba(204,0,0,0.45);
+    padding: 1rem 2.4rem 1rem 1.1rem;
+    color: #ff1a1a;
+    text-shadow: 0 0 6px #cc0000;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    letter-spacing: 0.5px;
+  }
+  .tut-label { color: #993333; font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 0.4rem; }
+  .tut-text { min-height: 3em; }
+  .tut-text::before { content: '> '; }
+  .tut-hint {
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: #993333;
+    text-align: right;
+    visibility: hidden;
+    animation: tut-blink 1.1s steps(1) infinite;
+  }
+  .tut-hint.tut-show { visibility: visible; }
+  @keyframes tut-blink { 50% { opacity: 0; } }
+    .tut-arrow {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translateX(-50%);
+      color: #ff1a1a;
+      font-size: 2.5rem;
+      text-shadow: 0 0 10px #ff1a1a, 0 0 20px #cc0000;
+      display: none;
+      pointer-events: none;
+      animation: tut-bounce 1s ease-in-out infinite;
+    }
+    .tut-arrow.tut-show { display: block; }
+    @keyframes tut-bounce {
+      0%, 100% { margin-bottom: 0; opacity: 1; }
+      50% { margin-bottom: -10px; opacity: 0.5;}
+    }
+    .tut-dots{
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: none;
+    border: 1px solid transparent;
+    color: #ff1a1a;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0.1rem 0.4rem;
+    cursor: pointer;
+  }
+  .tut-dots:hover, .tut-dots[aria-expanded="true"] { border-color: #660000; background: rgba(204,0,0,0.12); }
+  .tut-menu {
+    position: absolute;
+    top: 2.2rem;
+    right: 0.5rem;
+    background: #0d0000;
+    border: 1px solid #ff1a1a;
+    box-shadow: 0 0 10px rgba(204,0,0,0.4);
+    padding: 0.5rem;
+    display: none;
+    min-width: 13rem;
+    text-shadow: none;
+  }
+  .tut-menu.tut-open { display: block; }
+  .tut-menu button {
+    display: block;
+    width: 100%;
+    background: none;
+    border: 1px solid transparent;
+    color: #ff1a1a;
+    font-family: inherit;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-align: left;
+    padding: 0.35rem 0.5rem;
+    cursor: pointer;
+  }
+  .tut-menu button:hover { border-color: #660000; background: rgba(204,0,0,0.15); }
+  .tut-confirm-text { color: #ff6666; font-size: 0.85rem; padding: 0.2rem 0.5rem 0.4rem; }
+  .tut-confirm-row { display: flex; gap: 0.4rem; }
+  .tut-confirm-row button { flex: 1; text-align: center; white-space: nowrap; padding: 0.35rem 0.2rem; }
+</style>
+
+<div class="tut-root" id="tut-root" data-page="{{ request.resolver_match.url_name }}">
+  <div class="tut-spotlight" id="tut-spotlight"></div>
+  <svg class="tut-line" id="tut-line" aria-hidden="true">
+    <polyline id="tut-path" points=""></polyline>
+    <circle id="tut-dot" r="4" cx="0" cy="0"></circle>
+  </svg>
+  <div class="tut-arrow" id="tut-arrow">&#9660;</div>
+  <div class="tut-box" id="tut-box" role="dialog" aria-label="Tutorial">
+    <button type="button" class="tut-dots" id="tut-dots" aria-label="Tutorial options" aria-expanded="false">&#8942;</button>
+    <div class="tut-menu" id="tut-menu">
+      <div id="tut-menu-main">
+        <button type="button" id="tut-skip">SKIP TUTORIAL</button>
+      </div>
+      <div id="tut-menu-confirm" hidden>
+        <div class="tut-confirm-text">Are you sure?</div>
+        <div class="tut-confirm-row">
+          <button type="button" id="tut-skip-yes">[ YES ]</button>
+          <button type="button" id="tut-skip-no">[ NO ]</button>
+        </div>
+      </div>
+    </div>
+    <div class="tut-label" id="tut-label"></div>
+    <div class="tut-text" id="tut-text"></div>
+    <div class="tut-hint" id="tut-hint">[ CLICK ANYWHERE TO CONTINUE ]</div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    // page: which page a step lives on (Django url name) - no page means
+    // any page. waitForClick: only a click on the target continues, and it
+    // follows the target's link to the next page. optional: skipped when
+    // the target isn't there (e.g. no Forum posts yet).
+    var STEPS = [ {
+      label: '// BRIEFING',
+      page: 'home',
+      target: null,
+      text: "Welcome to The Far Lands, Agent. Let's get you briefed.",
+    },
+    {
+      label: '// BANNERS',
+      page: 'home',
+      target: '#tut-banner',
+      text: "These are the banners. They change with the seasons, " +
+      "or whenever the Director's mood shifts. Keep an eye on them.",
+    },
+    {
+      label: '// FEATURED',
+      page: 'home',
+      target: '#tut-featured',
+      scrollHint: 'Scroll down, Agent.',
+      text: "This is featured content for The Far Lands. Every update to the game " +
+      "appears here, showing it's latest and newest build.",
+    },
+    {
+      label: '// NAVIGATION',
+      page: 'home',
+      target: '#tut-nav',
+      text: "This is your navigation bar. HOME, FORUM, UPDATES, SOCIALS & SUPPORT " +
+      "and STORE: every part of The Far Lands is one click away from up here.",
+    },
+    {
+      label: '// FORUM',
+      page: 'home',
+      target: '#tut-nav-forum',
+      waitForClick: true,
+      hint: '[ CLICK FORUM TO CONTINUE ]',
+      text: "Next stop: the Forum. Click FORUM, Agent.",
+    },
+    {
+      label: '// FORUM',
+      page: 'forum',
+      target: '#tut-forum-header',
+      text: "Welcome to the Forum. Official transmissions from the Director land here: " +
+      "news, reveals and game updates.",
+    },
+    {
+      label: '// SEARCH',
+      page: 'forum',
+      target: '#tut-forum-search',
+      text: "Looking for something? Search by keyword or date, and sort by newest or oldest.",
+    },
+    {
+      label: '// EXCLUSIVE',
+      page: 'forum',
+      target: '#tut-forum-vip',
+      text: "VIP members can flip this switch to see Exclusive posts. " +
+      "Locked? VIP from the Store unlocks it.",
+    },
+    {
+      label: '// REACTIONS',
+      page: 'forum',
+      target: '#tut-forum-react',
+      optional: true,
+      text: "React to a transmission. Let the Director know what you think.",
+    },
+    {
+      label: '// COMMENTS',
+      page: 'forum',
+      target: '#tut-forum-comments',
+      optional: true,
+      text: "Open the comment section to join the conversation. " +
+      "Type @ and a codename to mention another user.",
+    },
+    // The rest of the site, pointed at from the Forum page's nav bar.
+    {
+      label: '// UPDATES',
+      page: 'forum',
+      target: '#tut-nav-updates',
+      text: "Check in here for major updates: changes to the website, progress on " +
+      "the game, and news from the Admin and Development teams.",
+    },
+    {
+      label: '// STORE',
+      page: 'forum',
+      target: '#tut-nav-store',
+      text: "This is the Store. Cipher Tokens are the site's currency: spend them on " +
+      "VIP Membership to unlock Exclusive posts, background themes and more.",
+    },
+    {
+      label: '// PROFILE',
+      page: 'forum',
+      target: '#tut-nav-profile',
+      text: "This is your file, Agent. Set your profile picture, alias and bio, and " +
+      "see your rank. Other users can view your profile and message you from it.",
+    },
+    {
+      label: '// MAIL',
+      page: 'forum',
+      target: '#mail-nav-trigger',
+      text: "Your inbox. Messages, site updates, friends and fan letters all arrive " +
+      "here. Use Social to chat with other users, Saved to keep important messages, " +
+      "and Cipher Tokens to check your token history.",
+    },
+    {
+      label: '// SETTINGS',
+      page: 'forum',
+      target: '#tut-nav-settings',
+      text: "Your controls. Edit your profile, manage Blocked users, choose " +
+      "Notifications, replay Cutscenes and manage your VIP membership.",
+    },
+    {
+      label: '// CHAT',
+      page: 'forum',
+      target: ['#ai-assistant-toggle', '#ai-assistant-panel'],
+      text: "Need help? David and F.R.E.D. are the site's assistants. " +
+      "Ask them how things work, or about other users' public profiles. " +
+      "David's the friendly one. F.R.E.D. is the guard.",
+    },
+    {
+      label: '// BRIEFING COMPLETE',
+      page: 'forum',
+      target: null,
+      hint: '[ CLICK ANYWHERE TO FINISH ]',
+      text: "Briefing complete. You know your way around now. Good luck, Agent.",
+    },
+    ];
+    var TYPE_MS = 28;
+    var LINE_MS = 900;
+    var PAD = 6;  // spotlight gap around the target
+
+    var root = document.getElementById('tut-root');
+    var spotlight = document.getElementById('tut-spotlight');
+    var path = document.getElementById('tut-path');
+    var dot = document.getElementById('tut-dot');
+    var arrow = document.getElementById('tut-arrow');
+    var box = document.getElementById('tut-box');
+    var labelEl = document.getElementById('tut-label');
+    var textEl = document.getElementById('tut-text');
+    var hint = document.getElementById('tut-hint');
+    var dotsBtn = document.getElementById('tut-dots');
+    var menu = document.getElementById('tut-menu');
+    var menuMain = document.getElementById('tut-menu-main');
+    var menuConfirm = document.getElementById('tut-menu-confirm');
+
+    var stepIndex = 0;
+    var typing = false;
+    var typed = false;
+    var finishTyping = null;
+    var PAGE = root.dataset.page;
+
+    // The current step is kept in sessionStorage so the tutorial picks up
+    // where it left off after moving to another page (Home -> Forum).
+    var STORE_KEY = 'tflTutorialStep';
+    function saveStep(i) {
+      try { sessionStorage.setItem(STORE_KEY, String(i)); } catch (e) {}
+    }
+    function clearStep() {
+      try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+    }
+    function savedStep() {
+      try {
+        var v = sessionStorage.getItem(STORE_KEY);
+        return v === null ? -1 : parseInt(v, 10);
+      } catch (e) { return -1; }
+    }
+
+    // step.target can be a list of selectors - the first one that's
+    // actually on screen wins (e.g. the // CHAT button is hidden while
+    // the chat panel is open, so fall back to the whole widget).
+    function targetEl(step) {
+      var selectors = [].concat(step.target);
+      for (var i = 0; i < selectors.length; i++) {
+        var el = selectors[i] && document.querySelector(selectors[i]);
+        var r = el && el.getBoundingClientRect();
+        if (r && r.width && r.height) return el;
+      }
+      return null;
+    }
+    function targetRect(step) {
+      var el = targetEl(step);
+      return el ? el.getBoundingClientRect() : null;
+    }
+    // True when the whole target fits on the svreen right now.
+    function onScreen(step) {
+      var r = targetRect(step);
+      return r && r.top >= 0 && r.bottom <= window.innerHeight;
+    }
+
+    // Box sits centered, a bit above the middle of the screen; the line
+    // then goes down from the box, across, and down/up into the target.
+    function layout(step) {
+      var r = targetRect(step);
+      box.style.left = Math.max(16, (window.innerWidth - box.offsetWidth) / 2) + 'px';
+      var middle = r ? 0.3 : 0.5;
+      box.style.top = Math.max(16, window.innerHeight * middle - box.offsetHeight / 2) + 'px';
+      if (!r) {
+        spotlight.style.display = 'none';
+        path.setAttribute('points', '');
+        return 0;
+      }
+      // Frame kept inside the screen, so a big target (the 900px banner)
+      // or one touching the edge (the nav bar) still shows all 4 sides.
+      var left = Math.max(2, r.left - PAD), top = Math.max(2, r.top - PAD);
+      var right = Math.min(window.innerWidth - 2, r.right + PAD);
+      var bottom = Math.min(window.innerHeight - 2, r.bottom + PAD);
+      spotlight.style.display = '';
+      spotlight.style.left = left + 'px';
+      spotlight.style.top = top + 'px';
+      spotlight.style.width = (right - left) + 'px';
+      spotlight.style.height = (bottom - top) + 'px';
+
+      var b = box.getBoundingClientRect();
+      // Box sitting on top of the target (the banner): it's already
+      // "inside" what it explains, so no line.
+      if (b.top >= r.top && b.bottom <= r.bottom) {
+        path.setAttribute('points', '');
+        return 0;
+      }
+      var below = r.top > b.bottom;
+      var x1 = b.left + b.width / 2;
+      var y1 = below ? b.bottom : b.top;
+      var x2 = r.left + r.width / 2;
+      var y2 = below ? r.top - PAD : r.bottom + PAD;
+      var midY = (y1 + y2) / 2;
+      var points = [[x1, y1], [x1, midY], [x2, midY], [x2, y2]];
+      path.setAttribute('points', points.map(function (p) { return p.join(','); }).join(' '));
+      dot.setAttribute('cx', x2);
+      dot.setAttribute('cy', y2);
+      return Math.abs(midY - y1) + Math.abs(x2 - x1) + Math.abs(y2 - midY);
+    }
+
+    function drawLine(length, done) {
+      path.style.transition = 'none';
+      path.style.strokeDasharray = length;
+      path.style.strokeDashoffset = length;
+      dot.style.opacity = 0;
+      if (!length) {
+        done();
+        return;
+      }
+      path.getBoundingClientRect();  // apply the reset before animating
+      path.style.transition = 'stroke-dashoffset ' + LINE_MS + 'ms linear';
+      path.style.strokeDashoffset = 0;
+      setTimeout(function () {
+        dot.style.opacity = 1;
+        done();
+      }, LINE_MS);
+    }
+// Target is off screen: show the hint and the bouncing arrow,
+// then wait for the agent to scroll it into view.
+function waitForScroll(step) {
+  layout({ target: null });
+  dot.style.opacity = 0;
+  textEl.textContent = step.scrollHint;
+  arrow.classList.add('tut-show');
+
+  function check() {
+    if (!root.classList.contains('tut-active')) {
+      window.removeEventListener('scroll', check);
+      return;
+    }
+    if (!onScreen(step)) return;
+    window.removeEventListener('scroll', check);
+    arrow.classList.remove('tut-show');
+    showStep(stepIndex);
+  }
+  window.addEventListener('scroll', check);
+}
+    function showStep(i) {
+      var step = STEPS[i];
+      if (step.optional && !targetEl(step)) {
+        next();
+        return;
+      }
+      saveStep(i);
+      typed = false;
+      hint.classList.remove('tut-show');
+      labelEl.textContent = step.label;
+      textEl.textContent = '';
+      if (step.scrollHint && !onScreen(step)) {
+        waitForScroll(step);
+        return;
+      }
+      // No scroll hint: just bring an off-screen target into view. Jump,
+      // don't glide (the page CSS has smooth scrolling) - the line is
+      // measured right after.
+      if (step.target && !onScreen(step)) {
+        var el = targetEl(step);
+        if (el) {
+          var html = document.documentElement;
+          var before = html.style.scrollBehavior;
+          html.style.scrollBehavior = 'auto';
+          el.scrollIntoView({ block: 'center' });
+          html.style.scrollBehavior = before;
+        }
+      }
+      drawLine(layout(step), function () {
+        // Own typing loop (not TFL_Cutscene.typeLine) so a click can
+        // stop it and show the whole text at once.
+        typing = true;
+        var n = 0;
+        var timer = setInterval(function () {
+          n++;
+          textEl.textContent = step.text.slice(0, n);
+          if (n >= step.text.length) finishTyping();
+        }, TYPE_MS);
+        finishTyping = function () {
+          clearInterval(timer);
+          doneTyping();
+        };
+      });
+    }
+
+    function doneTyping() {
+      typing = false;
+      typed = true;
+      finishTyping = null;
+      textEl.textContent = STEPS[stepIndex].text;
+      hint.textContent = STEPS[stepIndex].hint || '[ CLICK ANYWHERE TO CONTINUE ]';
+      hint.classList.add('tut-show');
+    }
+
+    function next() {
+      stepIndex++;
+      if (stepIndex >= STEPS.length) end(); else showStep(stepIndex);
+    }
+
+    function closeMenu() {
+      menu.classList.remove('tut-open');
+      dotsBtn.setAttribute('aria-expanded', 'false');
+      menuMain.hidden = false;
+      menuConfirm.hidden = true;
+    }
+
+    function end() {
+      closeMenu();
+      root.classList.remove('tut-active');
+      arrow.classList.remove('tut-show');
+      clearStep();
+    }
+
+    function play(start) {
+      stepIndex = start || 0;
+      closeMenu();
+      root.classList.add('tut-active');
+      showStep(stepIndex);
+    }
+
+    // Click anywhere: finish typing if mid-type, otherwise next step.
+    root.addEventListener('click', function (e) {
+      if (box.contains(e.target) && (menu.contains(e.target) || e.target === dotsBtn)) return;
+      if (menu.classList.contains('tut-open')) { closeMenu(); return; }
+      if (typing && finishTyping) { finishTyping(); return; }
+      if (!typed) return;  // line still drawing
+      var step = STEPS[stepIndex];
+      if (step.waitForClick) {
+        // The overlay sits on top of the page, so the real link never gets
+        // the click - check the spot ourselves, then follow its link.
+        var el = targetEl(step);
+        var r = el && el.getBoundingClientRect();
+        if (r && e.clientX >= r.left && e.clientX <= r.right &&
+            e.clientY >= r.top && e.clientY <= r.bottom) {
+          saveStep(stepIndex + 1);
+          window.location.href = el.href;
+        }
+        return;
+      }
+      next();
+    });
+
+    dotsBtn.addEventListener('click', function () {
+      var open = !menu.classList.contains('tut-open');
+      if (!open) { closeMenu(); return; }
+      menu.classList.add('tut-open');
+      dotsBtn.setAttribute('aria-expanded', 'true');
+    });
+    document.getElementById('tut-skip').addEventListener('click', function () {
+      menuMain.hidden = true;
+      menuConfirm.hidden = false;
+    });
+    document.getElementById('tut-skip-yes').addEventListener('click', end);
+    document.getElementById('tut-skip-no').addEventListener('click', closeMenu);
+
+    function relayout(){
+      if (!root.classList.contains('tut-active')) return;
+      if (arrow.classList.contains('tut-show')) return;
+      var length = layout(STEPS[stepIndex]);
+      path.style.transition = 'none';
+      path.style.strokeDasharray = length;
+      path.style.strokeDashoffset = 0;
+    }
+    window.addEventListener('resize', relayout);
+    window.addEventListener('scroll', relayout);
+
+    window.TFL_Tutorial = { play: play };
+
+    // Every trigger sends the user to Home with ?tutorial=1 (see the
+    // "!cmd_tutorial" cheat code) - start once the page has fully loaded
+    // so the targets are in their final spots. The flag is removed from
+    // the address bar so a refresh doesn't replay it.
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('tutorial') === '1') {
+      params.delete('tutorial');
+      var query = params.toString();
+      history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+      window.addEventListener('load', function () { play(0); });
+    } else {
+      // Mid-tutorial page change (e.g. after clicking FORUM): pick up the
+      // saved step if it belongs on this page. Wandering off to any other
+      // page drops the tutorial.
+      var resumeAt = savedStep();
+      var saved = STEPS[resumeAt];
+      if (saved && (!saved.page || saved.page === PAGE)) {
+        window.addEventListener('load', function () { play(resumeAt); });
+      } else if (resumeAt !== -1) {
+        clearStep();
+      }
+    }
+  })();
+</script>
+{% endif %}
