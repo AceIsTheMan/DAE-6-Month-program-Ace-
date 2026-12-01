@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "openscreen-demo": {
+      "source": "getopenscreen/openscreen",
+      "commit": "e0a5f4b0f9fe431ea83f8525f558777e2134a034",
+      "sourceType": "github",
+      "skillPath": "plugin/skills/openscreen-demo/SKILL.md",
+      "computedHash": "330e7d7cb43a8bc2cf7fa17e5ecb1ccff75edffc1edb673a25191b380b797df9"
+    }
+  }
+}
