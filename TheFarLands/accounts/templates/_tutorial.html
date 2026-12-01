@@ -289,7 +289,26 @@
         done();
       }, LINE_MS);
     }
+// Target is off screen: show the hint and the bouncing arrow,
+// then wait for the agent to scroll it into view.
+function waitForScroll(step) {
+  layout({ target: null });
+  dot.style.opacity = 0;
+  textEl.textContent = step.scrollHint;
+  arrow.classList.add('tut-show');
 
+  function check() {
+    if (!root.classList.contains('tut-active')) {
+      window.removeEventListener('scroll', check);
+      return;
+    }
+    if (!onScreen(step)) return;
+    window.removeEventListener('scroll', check);
+    arrow.classList.remove('tut-show');
+    showStep(stepIndex);
+  }
+  window.addEventListener('scroll', check);
+}
     function showStep(i) {
       var step = STEPS[i];
       typed = false;
