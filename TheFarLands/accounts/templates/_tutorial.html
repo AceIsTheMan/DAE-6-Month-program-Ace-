@@ -315,6 +315,10 @@ function waitForScroll(step) {
       hint.classList.remove('tut-show');
       labelEl.textContent = step.label;
       textEl.textContent = '';
+      if (step.scrollHint && !onScreen(step)) {
+        waitForScroll(step);
+        return;
+      }
       drawLine(layout(step), function () {
         // Own typing loop (not TFL_Cutscene.typeLine) so a click can
         // stop it and show the whole text at once.
@@ -350,6 +354,7 @@ function waitForScroll(step) {
     function end() {
       closeMenu();
       root.classList.remove('tut-active');
+      arrow.classList.remove('tut-show');
     }
 
     function play() {
