@@ -458,8 +458,8 @@
 </script>
 {% endif %}
 <div class="section-label-row">
-  <div class="section-label">// FORUM</div>
-  <form method="get" class="forum-search">
+  <div class="section-label" id="tut-forum-header">// FORUM</div>
+  <form method="get" class="forum-search" id="tut-forum-search">
     <input type="text" name="q" value="{{ search_query }}" placeholder="Search keywords...">
     <span class="search-date-group">
       Posted
@@ -474,7 +474,7 @@
     <button type="submit">[ SEARCH ]</button>
     {% if search_query or date_from or date_to %}<a href="{% url 'forum' %}" class="search-clear">[ CLEAR ]</a>{% endif %}
   </form>
-  <div class="vip-switch-wrap" title="{% if is_vip %}Toggle VIP Exclusive content{% else %}VIP members only{% endif %}">
+  <div class="vip-switch-wrap" id="tut-forum-vip" title="{% if is_vip %}Toggle VIP Exclusive content{% else %}VIP members only{% endif %}">
     <span class="vip-switch-label {% if content_view == 'all' %}active{% endif %}">Forum</span>
     {% if is_vip %}
     <a href="{% url 'forum' %}?view={% if content_view == 'exclusive' %}all{% else %}exclusive{% endif %}{% if sort == 'old' %}&sort=old{% endif %}"
@@ -551,7 +551,7 @@
     </div>
     {% endif %}
 
-    <div class="post-reactions">
+    <div class="post-reactions"{% if forloop.first %} id="tut-forum-react"{% endif %}>
       {% if user.is_authenticated %}
         <form class="reaction-form" method="post" action="{% url 'forum_react' post.id %}">
           {% csrf_token %}
@@ -572,7 +572,7 @@
     </div>
 
     {% if can_comment %}
-    <div class="comment-toggle-row">
+    <div class="comment-toggle-row"{% if forloop.first %} id="tut-forum-comments"{% endif %}>
       <button type="button" class="comment-toggle-btn" data-post="{{ post.id }}">
         Comment section
         <span class="comment-count" id="comment-count-{{ post.id }}">{% if post.comment_total %}({{ post.comment_total }}){% endif %}</span>
