@@ -31,6 +31,8 @@ Use a test account and seed data so no real user info is on screen. Start the de
 - Export BOTH MP4 and GIF per entry. Output folder "TFL content" (outside the repo, e.g. ~/Desktop/TFL content) with subfolders "TFL.mp4" and "TFL.gif" holding the matching files. (Interpretation, confirm layout with Ace.)
 - MCP fix: register with `/usr/bin/env -u ELECTRON_RUN_AS_NODE <Openscreen> mcp` (VS Code sets ELECTRON_RUN_AS_NODE=1, which kills the server).
 
+## STYLE UPDATE (Ace, 2026-12-02): NO callouts, NO background/padding (full-screen tab, aspectRatio auto, padding 0, radius 0, shadow 0), cursor size 1.5. Clips 1-2 re-exported in this style. Ignore the callout step below.
+
 ## PROGRESS (2026-12-01) — paused by Ace, resume at Systems Online #3
 Done + exported to ~/Desktop/TFL content/{TFL.mp4,TFL.gif}: 01-rules-disclosure, 02-profile-customization. Naming: NN-slug.mp4/.gif.
 Pipeline (works): scratchpad dir = /private/tmp/claude-503/-Users-Adult-Desktop-DAE-6-Month-program-ACE-TheFarLands/c3602e5c-93f0-4a9e-9437-537277e0ef4b/scratchpad
