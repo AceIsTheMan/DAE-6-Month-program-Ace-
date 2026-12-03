@@ -65,7 +65,7 @@ class AdminPermissionOverhaulTest(TestCase):
         convo = Conversation.objects.create(category=Conversation.SOCIAL, created_by=self.alice)
         ConversationParticipant.objects.create(conversation=convo, user=self.alice)
         ConversationParticipant.objects.create(conversation=convo, user=self.admin1)
-        msg = Message.objects.create(conversation=convo, sender=self.alice, body='hello')
+        msg = Message.objects.create(conversation=convo, sender=self.alice, body='soft-delete-check-body')
 
         self.client.login(username='alice', password='pw')
         r = self.client.post(reverse('mail_message_delete', args=[msg.id]))
@@ -75,7 +75,7 @@ class AdminPermissionOverhaulTest(TestCase):
         self.assertEqual(Message.objects.count(), 1)  # still exists, just flagged
 
         thread = self.client.get(reverse('mail_social_thread', args=[convo.id]))
-        self.assertNotContains(thread, 'hello')
+        self.assertNotContains(thread, 'soft-delete-check-body')
 
     def test_directive_message_cannot_be_deleted(self):
         convo = Conversation.objects.create(category=Conversation.DIRECTIVE, created_by=self.director)

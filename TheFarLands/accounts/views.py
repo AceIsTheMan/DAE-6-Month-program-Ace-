@@ -501,6 +501,17 @@ def profile_view(request, username=None):
             from_user=user, to_user=request.user, status=FriendRequest.PENDING
         ).first()
 
+    # Initial Mute/Block labels for the dots-menu - those buttons are
+    # toggles, so they must reflect the real state (see _dots_menu.html).
+    is_muted = is_blocked = False
+    if can_use_mail_with_them:
+        is_muted = UserRelationship.objects.filter(
+            from_user=request.user, to_user=user, kind=UserRelationship.MUTE
+        ).exists()
+        is_blocked = UserRelationship.objects.filter(
+            from_user=request.user, to_user=user, kind=UserRelationship.BLOCK
+        ).exists()
+
     # Fan Letter only ever targets the Director, and only from someone
     # else's non-guest account - see mail.views.mail_fan_letter_new.
     show_fan_letter = not is_own_profile and not request.user.is_guest and user.is_director
@@ -513,6 +524,8 @@ def profile_view(request, username=None):
         'active_moderation': active_moderation,
         'friend_state': friend_state,
         'pending_request_from_them': pending_request_from_them,
+        'is_muted': is_muted,
+        'is_blocked': is_blocked,
         'show_fan_letter': show_fan_letter,
     })
 

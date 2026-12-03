@@ -1798,11 +1798,8 @@
 
       <!-- Card 1 -->
       <div class="gif-card">
-        <div class="gif-box"><div class="gif-box">
-  <video src="{% static 'accounts/Animate.mp4' %}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
-  <button class="expand-btn" onclick="openLightbox(0)">⛶ EXPAND</button>
-</div>
-
+        <div class="gif-box">
+          <video src="{% static 'accounts/Animate.mp4' %}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
           <button class="expand-btn" onclick="openLightbox(0)">⛶ EXPAND</button>
         </div>
         <div class="gif-info">
@@ -1814,10 +1811,7 @@
       <!-- Card 2 -->
       <div class="gif-card">
         <div class="gif-box">
-          <div class="gif-box">
-  <video src="{% static 'accounts/Player effects.mp4' %}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
-  <button class="expand-btn" onclick="openLightbox(0)">⛶ EXPAND</button>
-</div>
+          <video src="{% static 'accounts/Player effects.mp4' %}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
           <button class="expand-btn" onclick="openLightbox(1)">⛶ EXPAND</button>
         </div>
         <div class="gif-info">
@@ -2012,7 +2006,7 @@
             <img src="{% static 'accounts/cipher_token.gif' %}" alt="Cipher Token" class="token-icon">
             <span class="token-amount">{{ currency_balance|default:"0" }}</span>
           </div>
-          <button type="button" class="token-add-btn" aria-label="Add Cipher Tokens">+</button>
+          <button type="button" class="token-add-btn" aria-label="Add Cipher Tokens" onclick="document.getElementById('token-packs').scrollIntoView({behavior: 'smooth', block: 'center'})">+</button>
         </div>
         {% endif %}
       </div>
@@ -2050,7 +2044,7 @@
         <div class="vip-note">// Billed monthly — cancel anytime //</div>
       </div>
 
-      <div class="token-packs">
+      <div class="token-packs" id="token-packs">
 
         <div class="token-pack">
           <img src="{% static 'accounts/cipher_token.gif' %}" alt="Cipher Token" class="token-pack-img">

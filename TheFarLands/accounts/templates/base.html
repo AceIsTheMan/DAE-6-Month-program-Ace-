@@ -483,7 +483,18 @@
       document.querySelectorAll('.dropdown-panel.open').forEach(function (p) { p.classList.remove('open'); });
       document.querySelectorAll('.dots-menu-trigger.open, .nav-icon-btn.open').forEach(function (t) { t.classList.remove('open'); });
     }
-    document.addEventListener('click', closeAllPanels);
+    // Clicking outside closes any open dropdown - but a click *inside* one
+    // (e.g. the Forward/Share picker's search box) must leave it open.
+    // composedPath() is used instead of e.target.closest() because a
+    // picker result row removes itself on click, and a detached element
+    // no longer has the panel as an ancestor.
+    document.addEventListener('click', function (e) {
+      var path = e.composedPath ? e.composedPath() : [];
+      for (var i = 0; i < path.length; i++) {
+        if (path[i].classList && path[i].classList.contains('dropdown-panel')) return;
+      }
+      closeAllPanels();
+    });
 
     document.addEventListener('click', function (e) {
       var trigger = e.target.closest('.dots-menu-trigger');

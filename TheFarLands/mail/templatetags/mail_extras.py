@@ -132,3 +132,58 @@ def dm_partner(conversation, viewer):
         return None
     membership = _dm_partner_membership(conversation, viewer)
     return membership.user if membership else None
+
+
+# ── Dots-menu toggle state ───────────────────────────────────────────
+# The Save/Friend/Mute/Block buttons in _dots_menu.html are toggles, so
+# their label has to match the real state - otherwise a "Mute" click on
+# someone already muted would actually unmute them. These look the state
+# up per row so every page that includes the menu shows the right label.
+
+@register.filter
+def saved_by(message, user):
+    """True if `user` has this message in their Saved tab."""
+    from mail.models import SavedMessage
+    if not getattr(user, 'is_authenticated', False):
+        return False
+    return SavedMessage.objects.filter(user=user, message=message).exists()
+
+
+def _has_relationship(viewer, target, kind):
+    from mail.models import UserRelationship
+    if not getattr(viewer, 'is_authenticated', False) or viewer == target:
+        return False
+    return UserRelationship.objects.filter(from_user=viewer, to_user=target, kind=kind).exists()
+
+
+@register.filter
+def muted_by(target, viewer):
+    """True if `viewer` has muted `target`."""
+    from mail.models import UserRelationship
+    return _has_relationship(viewer, target, UserRelationship.MUTE)
+
+
+@register.filter
+def blocked_by(target, viewer):
+    """True if `viewer` has blocked `target`."""
+    from mail.models import UserRelationship
+    return _has_relationship(viewer, target, UserRelationship.BLOCK)
+
+
+@register.filter
+def friend_state_for(target, viewer):
+    """`viewer`'s friend state toward `target` - see FriendRequest.state_between."""
+    from mail.models import FriendRequest
+    if not getattr(viewer, 'is_authenticated', False) or viewer == target:
+        return 'none'
+    return FriendRequest.state_between(viewer, target)
+
+
+@register.filter
+def pending_request_to(target, viewer):
+    """The pending FriendRequest `target` sent `viewer`, if any - needed
+    for the dots-menu's Accept/Decline buttons."""
+    from mail.models import FriendRequest
+    if not getattr(viewer, 'is_authenticated', False) or viewer == target:
+        return None
+    return FriendRequest.objects.filter(from_user=target, to_user=viewer, status=FriendRequest.PENDING).first()

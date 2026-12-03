@@ -344,6 +344,15 @@ been built.
 
 ## Recent updates (most recent first)
 
+- Button fixes (Dec 2026): Mail Forward works (picker script now loads on
+  Mail pages, and clicking inside a dropdown no longer closes it - Forum
+  Share too); Save/Delete/Forward on your own message in a group no longer
+  crash; Friend/Mute/Block/Save menus show the real state (Unmute, Unsave,
+  ...) so clicks don't flip the wrong way; Store "+" scrolls to token
+  packs; video cards have one correct EXPAND each; `!cmd_CAgentLogin`,
+  `!cmd_CGuestLogin` and typed `!Token_<amount>` wait for a typing pause;
+  "Load 5 more" no longer skips a comment after a delete; Forum search and
+  the VIP Exclusive switch keep each other's filters.
 - Updates tab is live: the Director writes updates from the Forum composer
   with the new "Post to Updates tab" box (plus an optional Section, e.g.
   SYSTEMS ONLINE). Those posts show only on Home's Updates tab, grouped by

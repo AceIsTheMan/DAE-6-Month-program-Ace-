@@ -64,7 +64,11 @@ def _get_visible_message(user, message_id):
     Directive/Fan Letter) where the sender is deliberately never added as
     a ConversationParticipant (see mail_fan_letter_new/mail_update_new) -
     without it, acting on your own Sent item 404s."""
-    return get_object_or_404(Message, Q(conversation__participants=user) | Q(sender=user), pk=message_id)
+    # .distinct() - the OR across the participants join returns one row
+    # per participant when `user` is the sender, which made .get() crash
+    # with MultipleObjectsReturned in any conversation of 2+ people.
+    visible = Message.objects.filter(Q(conversation__participants=user) | Q(sender=user)).distinct()
+    return get_object_or_404(visible, pk=message_id)
 
 
 def _sidebar_context(user, active):

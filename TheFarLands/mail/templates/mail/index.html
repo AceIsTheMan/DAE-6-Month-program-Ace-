@@ -504,7 +504,7 @@
             <div class="message-bubble-meta">
               <span class="message-sender">{% include "_vip_name.html" with vip_user=message.sender %}{% include "_vip_badge.html" with vip_user=message.sender %}</span>
               <span>{{ message.created_at|date:"m/d/Y g:i A" }}</span>
-              {% include "_dots_menu.html" with target_type="message" target_id=message.id target_username=message.sender.username show_report=message.sender_id|ne:user.id show_friend=message.sender_id|ne:user.id show_mute=message.sender_id|ne:user.id show_message=False show_block=message.sender_id|ne:user.id show_forward=True show_save=True is_saved=active_category|eq:'saved' show_delete_message=message|can_delete_message:user %}
+              {% include "_dots_menu.html" with target_type="message" target_id=message.id target_username=message.sender.username show_report=message.sender_id|ne:user.id show_friend=message.sender_id|ne:user.id show_mute=message.sender_id|ne:user.id show_message=False show_block=message.sender_id|ne:user.id show_forward=True show_save=True is_saved=message|saved_by:user show_delete_message=message|can_delete_message:user friend_state=message.sender|friend_state_for:user pending_request_from_them=message.sender|pending_request_to:user is_muted=message.sender|muted_by:user is_blocked=message.sender|blocked_by:user %}
             </div>
             {% if message.forwarded_from_id %}<div class="forwarded-label">&#8618; Forwarded by {{ message.sender.username }}</div>{% endif %}
             {% with embedded=message.forwarded_from %}
@@ -1120,4 +1120,7 @@
     });
   })();
 </script>
+{# Wires up the Forward picker that js-forward-open lazy-loads above - #}
+{# without this its search box and [ FORWARD ] button do nothing. #}
+{% include "mail/_recipient_picker_scripts.html" %}
 {% endblock %}

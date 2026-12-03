@@ -646,11 +646,17 @@
         .catch(function () { showTokenToast('TOKEN GRANT FAILED', false); });
     }
 
-    document.addEventListener('input', function (e) {
-      var el = e.target;
-      var isTextField = el.tagName === 'TEXTAREA'
-        || (el.tagName === 'INPUT' && TEXT_INPUT_TYPES.indexOf(el.type) !== -1);
-      if (!isTextField) return;
+    // A code that's the start of a longer one (!cmd_CAgent → !cmd_CAgentLogin)
+    // or a !Token_ amount still being typed can't fire on the keystroke
+    // that first matches - it waits until typing pauses instead.
+    var CHEAT_PAUSE_MS = 800;
+    var cheatTimer = null;
+    function isPrefixOfLongerCode(value) {
+      return Object.keys(CHEAT_CODES).some(function (code) {
+        return code !== value && code.indexOf(value) === 0;
+      });
+    }
+    function runCheatCode(el) {
       var handler = CHEAT_CODES[el.value];
       if (handler) {
         el.value = '';
@@ -661,6 +667,25 @@
       if (tokenMatch) {
         el.value = '';
         grantTokensViaCheatCode(parseInt(tokenMatch[1], 10));
+      }
+    }
+
+    document.addEventListener('input', function (e) {
+      var el = e.target;
+      var isTextField = el.tagName === 'TEXTAREA'
+        || (el.tagName === 'INPUT' && TEXT_INPUT_TYPES.indexOf(el.type) !== -1);
+      if (!isTextField) return;
+      if (cheatTimer) { clearTimeout(cheatTimer); cheatTimer = null; }
+      var value = el.value;
+      if (CHEAT_CODES[value] && !isPrefixOfLongerCode(value)) {
+        runCheatCode(el);
+        return;
+      }
+      if (CHEAT_CODES[value] || TOKEN_CHEAT_RE.test(value)) {
+        cheatTimer = setTimeout(function () {
+          cheatTimer = null;
+          if (el.value === value) runCheatCode(el);
+        }, CHEAT_PAUSE_MS);
       }
     });
     {% endif %}

@@ -471,13 +471,15 @@
       <option value="new" {% if sort == 'old' %}{% else %}selected{% endif %}>Newest first</option>
       <option value="old" {% if sort == 'old' %}selected{% endif %}>Oldest first</option>
     </select>
+    {# Keeps a VIP in the Exclusive feed when they search there. #}
+    {% if content_view == 'exclusive' %}<input type="hidden" name="view" value="exclusive">{% endif %}
     <button type="submit">[ SEARCH ]</button>
-    {% if search_query or date_from or date_to %}<a href="{% url 'forum' %}" class="search-clear">[ CLEAR ]</a>{% endif %}
+    {% if search_query or date_from or date_to %}<a href="{% url 'forum' %}{% if content_view == 'exclusive' %}?view=exclusive{% endif %}" class="search-clear">[ CLEAR ]</a>{% endif %}
   </form>
   <div class="vip-switch-wrap" id="tut-forum-vip" title="{% if is_vip %}Toggle VIP Exclusive content{% else %}VIP members only{% endif %}">
     <span class="vip-switch-label {% if content_view == 'all' %}active{% endif %}">Forum</span>
     {% if is_vip %}
-    <a href="{% url 'forum' %}?view={% if content_view == 'exclusive' %}all{% else %}exclusive{% endif %}{% if sort == 'old' %}&sort=old{% endif %}"
+    <a href="{% url 'forum' %}?view={% if content_view == 'exclusive' %}all{% else %}exclusive{% endif %}{% if sort == 'old' %}&sort=old{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if date_from %}&date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&date_to={{ date_to|urlencode }}{% endif %}"
        class="vip-switch {% if content_view == 'exclusive' %}on{% endif %}" aria-label="Toggle Exclusive content">
       <span class="vip-switch-knob"></span>
     </a>
@@ -681,6 +683,15 @@
         if (!r.ok) return;
         var item = document.getElementById('comment-' + commentId);
         if (item) item.remove();
+
+        // The server's list is now one shorter, so step "Load 5 more"
+        // back by one - otherwise the next page skips a comment.
+        var list = document.getElementById('comment-list-' + postId);
+        var more = list && list.querySelector('.comment-load-more');
+        if (more) {
+          var offset = parseInt(more.getAttribute('data-offset'), 10) || 0;
+          more.setAttribute('data-offset', Math.max(0, offset - 1));
+        }
 
         var countEl = document.getElementById('comment-count-' + postId);
         if (countEl) {

@@ -51,3 +51,8 @@ Pipeline (works): scratchpad dir = /private/tmp/claude-503/-Users-Adult-Desktop-
 ## Notes
 - Do not commit the video to the repo.
 - Note: ELECTRON_RUN_AS_NODE is set in the VS Code terminal; run Openscreen with `env -u ELECTRON_RUN_AS_NODE` from a shell.
+
+## PROGRESS 2026-12-03 (stopped at Ace's request: "i just wanted a short video on the tutorial")
+Exported to ~/Desktop/TFL content: 01-15 (mp4+gif), 17 (mp4+gif), 22-new-agent-briefing-tutorial.mp4 (mp4 only, ~2:17 total, tutorial part ~1:52).
+NOT done (paused): 16 (needs OPENROUTER_API_KEY), 18, 19, 20, 21. Scenarios s16-s21 are in the old scratchpad rec/ dir.
+Tutorial video used a demo-only template override (Agents see it) - repo untouched.

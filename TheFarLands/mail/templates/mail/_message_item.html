@@ -16,5 +16,5 @@
     </div>
     <span class="thread-date">{{ message.created_at|date:"m/d/Y g:i A" }}</span>
   {% if message.conversation.category == 'social' %}</a>{% else %}</div>{% endif %}
-  {% include "_dots_menu.html" with target_type="message" target_id=message.id target_username=message.sender.username show_report=message.sender_id|ne:user.id show_forward=True show_save=True show_mark_read=message.sender_id|ne:user.id is_saved=active_category|eq:'saved' show_delete_message=message|can_delete_message:user %}
+  {% include "_dots_menu.html" with target_type="message" target_id=message.id target_username=message.sender.username show_report=message.sender_id|ne:user.id show_forward=True show_save=True show_mark_read=message.sender_id|ne:user.id is_saved=message|saved_by:user show_delete_message=message|can_delete_message:user %}
 </div>
